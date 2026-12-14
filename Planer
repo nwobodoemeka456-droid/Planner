@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Script & Visual Shot Sheet</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --page: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  .toolbar {
+    max-width: 1020px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .toolbar-info {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toolbar-actions .btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--page);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-block;
+    user-select: none;
+  }
+  .toolbar-actions .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .page-stats {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 0 12px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    vertical-align: top;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+  }
+  tr:last-child td { border-bottom: none; }
+  .col-num { width: 125px; }
+  .col-script { width: 48%; color: #1f2937; }
+  .col-visual { width: auto; font-weight: 500; color: #0f172a; }
+  .shot-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #bfdbfe;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .shot-meta {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  textarea.inline-edit {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    resize: none;
+    overflow: hidden;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1.55;
+  }
+  textarea.inline-edit:hover, textarea.inline-edit:focus {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    outline: none;
+  }
+  @media (max-width: 720px) {
+    .page { padding: 20px 16px; }
+    table, thead, tbody, th, td, tr { display: block; width: 100%; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    td { border: none; padding: 6px 0; width: 100% !important; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none; }
+    .page { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-info" id="saveStatus">Standalone offline sheet · Edits auto-save in your browser</div>
+    <div class="toolbar-actions">
+      <a role="button" tabindex="0" class="btn" onclick="addShot()">+ Add Shot</a>
+      <a role="button" tabindex="0" class="btn" onclick="window.print()">Print / Save PDF</a>
+      <a role="button" tabindex="0" class="btn primary" onclick="copyUpdatedHtml(this)">Copy Updated HTML</a>
+    </div>
+  </div>
+  <main class="page">
+    <div class="page-header">
+      <h1 class="page-title">Scene &amp; Visual Shot Sheet</h1>
+      <div class="page-stats" id="pageStats">5 shots · 113 words · ~0:47</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="col-num">Scene / Shot</th>
+          <th class="col-script">Voiceover Script</th>
+          <th class="col-visual">Visual Idea</th>
+        </tr>
+      </thead>
+      <tbody id="shotRows">
+        
+          <tr>
+            <td class="col-num">
+              <div class="shot-badge">Shot 1</div>
+              <div class="shot-meta">0:00 · A-Roll</div>
+            </td>
+            <td class="col-script">Most creators start editing by hunting for footage at random, which slows down the entire timeline before a single cut lands.</td>
+            <td class="col-visual">Medium talking head shot, clean studio frame</td>
+          </tr>
+
+          <tr>
+            <td class="col-num">
+              <div class="shot-badge">Shot 2</div>
+              <div class="shot-meta">0:09 · B-Roll</div>
+            </td>
+            <td class="col-script">Instead, read your voiceover from top to bottom and mark every visual beat right where the idea sh</td>
+            <td class="col-visual"><em>No visual idea entered</em></td>
+          </tr>
+
+          <tr>
+            <td class="col-num">
+              <div class="shot-badge">Shot 3</div>
+              <div class="shot-meta">0:16 · B-Roll</div>
+            </td>
+            <td class="col-script">ifts.
+
+When the narration introduces a concrete problem, pair it with a tight close-up or a clear screen capture that grounds the</td>
+            <td class="col-visual">Over-the-shoulder timeline scrub + UI highlight</td>
+          </tr>
+
+          <tr>
+            <td class="col-num">
+              <div class="shot-badge">Shot 4</div>
+              <div class="shot-meta">0:25 · Wide</div>
+            </td>
+            <td class="col-script">viewer immediately. Once the concept opens up into a broader takeaway, switch to wide B-roll or a clean motion graphic s</td>
+            <td class="col-visual">Wide desk setup shot with animated callout</td>
+          </tr>
+
+          <tr>
+            <td class="col-num">
+              <div class="shot-badge">Shot 5</div>
+              <div class="shot-meta">0:34 · Graphic</div>
+            </td>
+            <td class="col-script">o the pacing breathes naturally.
+
+By the time you reach the final call to action, every sentence already has an intentional visual paired beside it—turning a ten-minute edit into a fast, predictable assembly.</td>
+            <td class="col-visual">Final checklist card &amp; subscribe end-screen</td>
+          </tr>
+      </tbody>
+    </table>
+  </main>
+  <script id="seed-data" type="application/json">{"scriptText":"Most creators start editing by hunting for footage at random, which slows down the entire timeline before a single cut lands. Instead, read your voiceover from top to bottom and mark every visual beat right where the idea shifts.\n\nWhen the narration introduces a concrete problem, pair it with a tight close-up or a clear screen capture that grounds the viewer immediately. Once the concept opens up into a broader takeaway, switch to wide B-roll or a clean motion graphic so the pacing breathes naturally.\n\nBy the time you reach the final call to action, every sentence already has an intentional visual paired beside it—turning a ten-minute edit into a fast, predictable assembly.","cutOffsets":[125,224,353,474],"shotMetaList":[{"id":"shot-init-1","shotType":"A-Roll","visualIdea":"Medium talking head shot, clean studio frame"},{"id":"shot-init-2","shotType":"B-Roll","visualIdea":""},{"id":"shot-init-3","shotType":"B-Roll","visualIdea":"Over-the-shoulder timeline scrub + UI highlight"},{"id":"shot-init-4","shotType":"Wide","visualIdea":"Wide desk setup shot with animated callout"},{"id":"shot-init-5","shotType":"Graphic","visualIdea":"Final checklist card & subscribe end-screen"}]}</script>
+  <script>
+    const STORAGE_KEY = "standalone-shot-sheet-v1";
+    const seed = JSON.parse(document.getElementById("seed-data").textContent);
+    let state = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.rows)) return saved;
+      } catch (e) {}
+      const cuts = [0, ...seed.cutOffsets, seed.scriptText.length];
+      const rows = [];
+      for (let i = 0; i < cuts.length - 1; i++) {
+        rows.push({
+          shotType: seed.shotMetaList[i]?.shotType || "B-Roll",
+          script: seed.scriptText.slice(cuts[i], cuts[i + 1]).trim(),
+          visualIdea: seed.shotMetaList[i]?.visualIdea || ""
+        });
+      }
+      return { rows };
+    })();
+
+    function autoGrow(el) {
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById("saveStatus").textContent = "Saved locally in browser (" + new Date().toLocaleTimeString() + ")";
+      } catch (e) {}
+      updateStats();
+    }
+
+    function updateStats() {
+      const totalWords = state.rows.reduce((acc, r) => {
+        const t = r.script.trim();
+        return acc + (t ? t.split(/\s+/).length : 0);
+      }, 0);
+      const totalSec = Math.round((totalWords / 145) * 60);
+      const mins = Math.floor(totalSec / 60);
+      const secs = String(totalSec % 60).padStart(2, "0");
+      document.getElementById("pageStats").textContent =
+        state.rows.length + " shots · " + totalWords + " words · ~" + mins + ":" + secs;
+    }
+
+    function render() {
+      const tbody = document.getElementById("shotRows");
+      tbody.innerHTML = "";
+      let wordsSoFar = 0;
+      state.rows.forEach((row, idx) => {
+        const startSec = Math.round((wordsSoFar / 145) * 60);
+        const w = row.script.trim() ? row.script.trim().split(/\s+/).length : 0;
+        wordsSoFar += w;
+        const time = Math.floor(startSec / 60) + ":" + String(startSec % 60).padStart(2, "0");
+
+        const tr = document.createElement("tr");
+
+        const tdNum = document.createElement("td");
+        tdNum.className = "col-num";
+        tdNum.innerHTML = '<div class="shot-badge">Shot ' + (idx + 1) + '</div><div class="shot-meta">' + time + ' · ' + row.shotType + '</div>';
+
+        const tdScript = document.createElement("td");
+        tdScript.className = "col-script";
+        const taScript = document.createElement("textarea");
+        taScript.className = "inline-edit";
+        taScript.rows = 1;
+        taScript.value = row.script;
+        taScript.placeholder = "Voiceover lines...";
+        taScript.oninput = () => { row.script = taScript.value; autoGrow(taScript); persist(); };
+        tdScript.appendChild(taScript);
+
+        const tdVisual = document.createElement("td");
+        tdVisual.className = "col-visual";
+        const taVisual = document.createElement("textarea");
+        taVisual.className = "inline-edit";
+        taVisual.rows = 1;
+        taVisual.value = row.visualIdea;
+        taVisual.placeholder = "Describe visual idea...";
+        taVisual.oninput = () => { row.visualIdea = taVisual.value; autoGrow(taVisual); persist(); };
+        tdVisual.appendChild(taVisual);
+
+        tr.append(tdNum, tdScript, tdVisual);
+        tbody.appendChild(tr);
+        autoGrow(taScript);
+        autoGrow(taVisual);
+      });
+      updateStats();
+    }
+
+    function addShot() {
+      state.rows.push({ shotType: "B-Roll", script: "", visualIdea: "" });
+      persist();
+      render();
+    }
+
+    function copyUpdatedHtml(btn) {
+      const rebuiltScript = state.rows.map(r => r.script).join("\n\n");
+      let offset = 0;
+      const rebuiltCuts = [];
+      for (let i = 0; i < state.rows.length - 1; i++) {
+        offset += state.rows[i].script.length + 2;
+        rebuiltCuts.push(offset);
+      }
+      const nextSeed = {
+        scriptText: rebuiltScript,
+        cutOffsets: rebuiltCuts,
+        shotMetaList: state.rows.map((r, i) => ({ id: "shot-" + i, shotType: r.shotType, visualIdea: r.visualIdea }))
+      };
+      document.getElementById("seed-data").textContent = JSON.stringify(nextSeed);
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(html).then(() => {
+          btn.textContent = "Copied HTML!";
+          setTimeout(() => { btn.textContent = "Copy Updated HTML"; }, 2200);
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
